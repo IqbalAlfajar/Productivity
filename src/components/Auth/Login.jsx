@@ -3,21 +3,29 @@ import Card from '../UI/Card';
 import Input from '../UI/Input';
 import Button from '../UI/Button';
 import { LogIn, Lock, User } from 'lucide-react';
+import { supabase } from '../../utils/supabaseClient';
 
-const Login = ({ onLogin }) => {
-    const [username, setUsername] = useState('');
+const Login = () => {
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-        const validUser = import.meta.env.VITE_APP_USERNAME;
-        const validPass = import.meta.env.VITE_APP_PASSWORD;
+        setLoading(true);
+        setError('');
 
-        if (username === validUser && password === validPass) {
-            onLogin();
-        } else {
-            setError('Invalid username or password');
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+            });
+            if (error) throw error;
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -56,14 +64,16 @@ const Login = ({ onLogin }) => {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <div style={{ position: 'relative' }}>
                         <User size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                         <Input
-                            placeholder="Username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
+                            placeholder="Email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             style={{ paddingLeft: '2.5rem' }}
+                            required
                         />
                     </div>
 
@@ -75,11 +85,12 @@ const Login = ({ onLogin }) => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             style={{ paddingLeft: '2.5rem' }}
+                            required
                         />
                     </div>
 
-                    <Button type="submit" style={{ marginTop: '1rem', width: '100%' }}>
-                        <LogIn size={18} /> Login
+                    <Button type="submit" disabled={loading} style={{ marginTop: '1rem', width: '100%' }}>
+                        {loading ? 'Logging in...' : <><LogIn size={18} /> Login</>}
                     </Button>
                 </form>
             </Card>
@@ -92,3 +103,4 @@ const Login = ({ onLogin }) => {
 };
 
 export default Login;
+

@@ -8,12 +8,15 @@ import Button from '../UI/Button';
 const CalendarDashboard = ({
     onLogout,
     tasks,
-    setTasks,
     transactions,
-    setTransactions,
     currentDate,
     setCurrentDate,
-    onGoToReports
+    onGoToReports,
+    onAddTask,
+    onToggleTask,
+    onDeleteTask,
+    onAddTransaction,
+    onDeleteTransaction
 }) => {
     // Navigation State
     // currentDate is now a prop
@@ -33,40 +36,17 @@ const CalendarDashboard = ({
     const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
     const goToToday = () => setCurrentDate(new Date());
 
-    // CRUD Handlers (reused from previous, but adapted to accept/target specific dates)
-    const addTask = (text) => {
+    // CRUD functions now use the async handlers passed from App.jsx
+    // We wrap them to include the selectedDate since App.jsx expects the date for creation
+
+    const handleAddTask = (text) => {
         if (!selectedDate) return;
-        const newTask = {
-            id: Date.now(),
-            text,
-            completed: false,
-            date: formatDateKey(selectedDate)
-        };
-        setTasks([...tasks, newTask]);
+        onAddTask(text, selectedDate);
     };
 
-    const toggleTask = (id) => {
-        setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
-    };
-
-    const deleteTask = (id) => {
-        setTasks(tasks.filter(t => t.id !== id));
-    };
-
-    const addTransaction = (text, amount, type) => {
+    const handleAddTransaction = (text, amount, type) => {
         if (!selectedDate) return;
-        const newTrans = {
-            id: Date.now(),
-            text,
-            amount,
-            type,
-            date: formatDateKey(selectedDate)
-        };
-        setTransactions([...transactions, newTrans]);
-    };
-
-    const deleteTransaction = (id) => {
-        setTransactions(transactions.filter(t => t.id !== id));
+        onAddTransaction(text, amount, type, selectedDate);
     };
 
     return (
@@ -137,11 +117,11 @@ const CalendarDashboard = ({
                     tasks={tasks.filter(t => t.date === formatDateKey(selectedDate))}
                     transactions={transactions.filter(t => t.date === formatDateKey(selectedDate))}
                     onClose={() => setSelectedDate(null)}
-                    onAddTask={addTask}
-                    onToggleTask={toggleTask}
-                    onDeleteTask={deleteTask}
-                    onAddTransaction={addTransaction}
-                    onDeleteTransaction={deleteTransaction}
+                    onAddTask={handleAddTask}
+                    onToggleTask={onToggleTask}
+                    onDeleteTask={onDeleteTask}
+                    onAddTransaction={handleAddTransaction}
+                    onDeleteTransaction={onDeleteTransaction}
                 />
             )}
 
