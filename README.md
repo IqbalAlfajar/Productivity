@@ -1,23 +1,5 @@
 # Personal Productivity Hub
 
-A unified dashboard for managing your daily tasks and tracking your personal finances.
-
-## 🚀 How to Run this Website
-
-If you restart your computer or close the terminal, follow these steps to start the website again:
-
-1.  Open your Terminal (Command Prompt or PowerShell).
-2.  Navigate to the project folder:
-    ```bash
-    cd "d:\Self Learning\Productivity"
-    ```
-    *(Tip: You can copy-paste the above command)*
-3.  Run the start command:
-    ```bash
-    npm run dev
-    ```
-4.  Open your browser to the URL shown (usually **http://localhost:5173**).
-
 ## 🛠️ Technical Details
 
 ### Does it use a Database?
